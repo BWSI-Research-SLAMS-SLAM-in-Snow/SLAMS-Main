@@ -8,6 +8,8 @@ class FactorGraphOptimizer:
     edges = {}
     num_edges = 0
     x_t = 0
+    icp_jacobian = 0
+    odom_jacobian = 0
     def __init__(self, x0):
         self.trajectory.append(x0)
         self.trajectory.append(0)
@@ -19,6 +21,7 @@ class FactorGraphOptimizer:
         num_edges += 1
         self.edges[num_edges] = np.array([self.x_t, z_imu, omega_imu, 0]) 
         self.x_t += 1
+        #iterative optimization
                 
     def edgeCost(self, edge):
         nextNode = self.edges[edge]
