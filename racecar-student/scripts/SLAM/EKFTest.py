@@ -15,7 +15,7 @@ from EKFModels import (
 )
 
 rc = racecar_core.create_racecar()
-WHEELBASE = 0.20
+WHEELBASE = 0.225
 ekf = None
 last_time = None
 

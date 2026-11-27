@@ -33,8 +33,9 @@ WARM_WIN_FACTOR = 0.9
 # Where the lidar sits on the robot, in the robot frame:
 # x forward, y left, yaw CCW (radians). Leave at 0 if the lidar's 0 degree
 # direction points straight ahead and it sits over the rotation centre.
-LIDAR_X = 9.5 #lidar is 9.5 cm above rotation center
-LIDAR_Y = 9.5 # this is in cm
+# all in m
+LIDAR_X = 0.24
+LIDAR_Y = 0.07
 LIDAR_YAW = math.radians(-3)
 
 
