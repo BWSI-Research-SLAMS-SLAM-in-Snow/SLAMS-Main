@@ -62,15 +62,11 @@ def update():
 
     control = np.array([speed, steering_model(angle)])
 
-    # --- predict only ---
     ekf.predict_state(control, dt, wheelbase=WHEELBASE)
 
-    # --- ICP just for display ---
     icp_pose = SLAMICP.update(rc.lidar.get_samples())
-
-    print("EKF:", np.round(ekf.state_estimate, 2),
-          "ICP:", None if icp_pose is None else np.round(icp_pose, 2))
-
+    if icp_pose is not None:                                          
+        ekf.update_state(true_measurement=np.array(icp_pose), delta_t=dt)                                    
 
 def update_slow():
     pass
