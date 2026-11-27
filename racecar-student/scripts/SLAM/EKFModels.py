@@ -43,8 +43,8 @@ def state_model(state_estimate, control_input, delta_t, **kwargs): #copy of simp
     L = kwargs.get('wheelbase', config['wheelbase']) #0.20
 
     return np.array([ 
-        x + v * math.sin(theta) * delta_t,
-        y + v * math.cos(theta) * delta_t,
+        x + v * math.cos(theta) * delta_t,
+        y + v * math.sin(theta) * delta_t,
         theta + v/L * math.tan(sigma) * delta_t
     ])
 

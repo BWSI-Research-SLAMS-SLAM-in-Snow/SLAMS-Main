@@ -27,13 +27,19 @@ class ExtendedKalmanFilter:
         self.kalman_gain = None
 
     def predict_state(self, control_input, delta_t, **kwargs): #encoder update
-        self.state_estimate = self.state_model(self.state_estimate, control_input, delta_t, **kwargs) #update predicted state based on state model
+        old_state = self.state_estimate.copy() #saving pose at the start of the motionts ep
 
-        F = self.state_transition_jacobian(self.state_estimate, control_input, delta_t, **kwargs) #get all jacobians and covariances wiht nice letter names
+        predicted_state = self.state_model(old_state, control_input, delta_t, **kwargs) #predicting new pose without overwriting old pose
+        
+        #both Jacobians with same starting pose
+        F = self.state_transition_jacobian(old_state, control_input, delta_t, **kwargs) #get all jacobians and covariances wiht nice letter names
+        G = self.process_noise_jacobian(old_state, control_input, delta_t, **kwargs)
+        
+        #saving new pose and predicted uncertainty
         P = self.state_estimation_covariance
         Q = self.process_noise_covariance
-        G = self.process_noise_jacobian(self.state_estimate, control_input, delta_t, **kwargs)
 
+        self.state_estimate = predicted_state
         self.state_estimation_covariance = F @ P @ F.T + G @ Q @ G.T #update state estimation by adding the uncerainty due to state (state trans jacobian) to the current coviarnace, + uncertainty due to processs noise given the current encoder measurement and how that tranlsatates to state noise (given by jacobian)
         
     def update_state(self, true_measurement, delta_t, **kwargs): #measurement step, compares predicted measurement based on state to true measurement, finds difference, applies correction
