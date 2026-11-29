@@ -1,30 +1,34 @@
 import numpy as np
 from EKF import ExtendedKalmanFilter
 from EKFModels import (
-    state_model, state_transistion_jacobian,
-    measurement_model, measurement_jacobian,
-    process_noise_jacobian,
+    encoder_gyro_state_model,
+    encoder_gyro_process_noise_jacobian,
+    state_transistion_jacobian,
+    measurement_model,
+    measurement_jacobian,
 )
 
-ekf = ExtendedKalmanFilter(
+# Make a fresh filter for this test. "gyro_ekf" is just its variable name.
+gyro_ekf = ExtendedKalmanFilter(
     initial_state_estimate=np.array([0.0, 0.0, 0.0]),
-    initial_state_covariance=np.eye(3) * 0.1,      # note: 0.1, not 0.01
-    process_noise_covariance=np.eye(2) * 0.01,     # MUST be nonzero
+    initial_state_covariance=np.eye(3) * 0.1,
+    process_noise_covariance=np.eye(2) * 0.01,
     measurement_noise_covariance=np.eye(3) * 0.1,
     state_transition_jacobian=state_transistion_jacobian,
     measurement_jacobian=measurement_jacobian,
-    process_noise_jacobian=process_noise_jacobian,
-    state_model=state_model,
+    process_noise_jacobian=encoder_gyro_process_noise_jacobian,
+    state_model=encoder_gyro_state_model,
     measurement_model=measurement_model,
 )
 
-# --- Predict: drive straight at 0.25 m/s for 10 ticks of 0.1 s ---
-for i in range(10):
-    ekf.predict_state(np.array([0.25, 0.0]), 0.1, wheelbase=0.20)
+print("Heading variance before:", gyro_ekf.state_estimation_covariance[2, 2])
 
-print("after straight drive:", ekf.state_estimate)
+# Fake readings: 1 m/s forward, turning left at 0.4 rad/s for half a second.
+gyro_ekf.predict_state(np.array([1.0, 0.4]), delta_t=0.5)
 
-for i in range(10):
-    ekf.predict_state(np.array([0.25, 0.2]), 0.1, wheelbase=0.20)
+print("Predicted pose:", gyro_ekf.state_estimate)
+print("Heading variance after:", gyro_ekf.state_estimation_covariance[2, 2])
 
-print("after turning:", ekf.state_estimate)
+fake_icp_pose = np.array([0.5, 0.0, 0.24])
+gyro_ekf.update_state(true_measurement=fake_icp_pose, delta_t=0.5)
+print("Heading after ICP correction:", gyro_ekf.state_estimate[2])
