@@ -48,6 +48,28 @@ def state_model(state_estimate, control_input, delta_t, **kwargs): #copy of simp
         theta + v/L * math.tan(sigma) * delta_t
     ])
 
+def encoder_gyro_state_model(state_estimate, control_input, delta_t):
+    x, y, theta = state_estimate
+    v, yaw_rate = control_input
+
+    distance = v * delta_t
+    heading_change = yaw_rate * delta_t
+
+    return np.array([
+        x + distance * math.cos(theta),
+        y + distance * math.sin(theta),
+        theta + heading_change,
+    ])
+
+def encoder_gyro_process_noise_jacobian(state_estimate, control_input, delta_t, **kwargs):
+    _, _, theta = state_estimate
+
+    return np.array([
+        [math.cos(theta) * delta_t, 0.0],
+        [math.sin(theta) * delta_t, 0.0],
+        [0.0,                       delta_t],
+    ])
+
 def measurement_model(state_estimate, delta_time, **kwargs): #maps state to predicted measurement, again 1:1 cuz icp
     return state_estimate[:3]
 

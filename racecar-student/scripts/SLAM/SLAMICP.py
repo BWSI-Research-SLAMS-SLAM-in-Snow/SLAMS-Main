@@ -204,6 +204,7 @@ def update(scan_data):
         f"theta={math.degrees(state[2]):.1f}° "
         f"err={error:.4f}"
     )
+    return tuple(state)
 
 
 # Event-driven background worker
